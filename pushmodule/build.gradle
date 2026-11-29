@@ -1,0 +1,17 @@
+plugins {
+    id 'com.android.library' version '8.7.3'
+}
+
+android {
+    namespace 'touch.my.tralalb.push'
+    compileSdk 35
+
+    defaultConfig {
+        minSdk 23
+    }
+}
+
+dependencies {
+    implementation 'com.google.firebase:firebase-messaging:24.1.0'
+    implementation 'androidx.core:core:1.15.0'
+}
