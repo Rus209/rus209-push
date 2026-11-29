@@ -1,10 +1,57 @@
 name: Build Rus209 APK
+
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
-      - name: Check Firebase config
-        run: test -f google-services.json && echo "Firebase config OK"
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apktool apksigner zipalign
+
+      - name: Build APK
+        run: |
+          apktool b . -o Rus209-unsigned.apk
+
+      - name: Align APK
+        run: |
+          zipalign -f 4 Rus209-unsigned.apk Rus209-aligned.apk
+
+      - name: Create debug key
+        run: |
+          keytool -genkeypair \
+            -keystore debug.keystore \
+            -alias androiddebugkey \
+            -keypass android \
+            -storepass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000
+
+      - name: Sign APK
+        run: |
+          apksigner sign \
+            --ks debug.keystore \
+            --ks-key-alias androiddebugkey \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            Rus209-aligned.apk
+
+      - name: Verify APK
+        run: apksigner verify Rus209-aligned.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rus209-APK
+          path: Rus209-aligned.apk
