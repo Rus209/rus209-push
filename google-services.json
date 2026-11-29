@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "278771200336",
+    "project_id": "rus209",
+    "storage_bucket": "rus209.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:278771200336:android:5706048534c1988a61fc55",
+        "android_client_info": {
+          "package_name": "touch.my.tralalb"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyArpQKJkiKzTTpgVviTn4qvC-VLNMiIQpQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

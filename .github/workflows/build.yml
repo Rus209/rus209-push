@@ -1,0 +1,10 @@
+name: Build Rus209 APK
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Firebase config
+        run: test -f google-services.json && echo "Firebase config OK"
