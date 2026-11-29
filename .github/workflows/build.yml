@@ -1,29 +1,10 @@
 name: Build Rus209 APK
-
 on:
   workflow_dispatch:
-
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Check files
-        run: |
-          echo "Repository files:"
-          ls -la
-          test -f google-services.json
-
-      - name: Upload configuration
-        uses: actions/upload-artifact@v4
-        with:
-          name: firebase-config
-          path: google-services.json
+      - uses: actions/checkout@v4
+      - name: Check Firebase config
+        run: test -f google-services.json && echo "Firebase config OK"
