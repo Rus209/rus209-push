@@ -13,7 +13,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install tools
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build Firebase module
+        run: gradle :pushmodule:assembleRelease
+
+      - name: Upload Firebase module
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rus209-Firebase-Module
+          path: pushmodule/build/outputs/aar/*.aar
+
+      - name: Install Apktool
         run: |
           sudo apt-get update
           sudo apt-get install -y apksigner zipalign
@@ -23,12 +46,10 @@ jobs:
           sudo chmod +x /usr/local/bin/apktool
 
       - name: Build APK
-        run: |
-          apktool b . -o Rus209-unsigned.apk
+        run: apktool b . -o Rus209-unsigned.apk
 
       - name: Align APK
-        run: |
-          zipalign -f 4 Rus209-unsigned.apk Rus209-aligned.apk
+        run: zipalign -f 4 Rus209-unsigned.apk Rus209-aligned.apk
 
       - name: Create debug key
         run: |
