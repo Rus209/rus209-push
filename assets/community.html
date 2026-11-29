@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Рус209 — Сообщество</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#202124;font-family:Arial,sans-serif}
+header{padding:14px 16px;background:#fff;border-bottom:1px solid #e5e7eb;font-size:20px;font-weight:bold;display:flex;align-items:center;justify-content:space-between}
+#settings{font-size:13px;padding:8px 10px;background:#f1f3f4;color:#333;border:1px solid #ddd;border-radius:9px}
+#status{padding:8px 12px;color:#687078;font-size:13px;min-height:32px}
+#typing{padding:0 12px;color:#687078;font-size:13px;min-height:20px}
+#messages{padding:10px 12px;overflow-y:auto;height:calc(100vh - 180px);padding-bottom:15px}
+.msg{background:#f1f3f4;padding:10px 12px;margin:8px 0;border-radius:14px;overflow-wrap:anywhere;position:relative}
+.msg.own{background:#e5f2ff}
+.name{color:#2764a5;font-weight:bold;font-size:14px;margin-bottom:5px}
+.time{color:#8794a8;font-size:11px;margin-top:5px}
+.msgtext{white-space:pre-wrap}
+.actions{display:flex;gap:6px;margin-top:7px}
+.del{padding:4px 8px;border:0;border-radius:7px;background:#e0e0e0;color:#333;font-size:12px}
+.voice{display:block;margin-top:6px;width:100%}
+#toast{display:none;position:fixed;top:55px;left:10px;right:10px;background:#222;color:#fff;padding:12px;border-radius:12px;z-index:5;box-shadow:0 3px 12px #0004}
+form{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;padding:8px;display:flex;gap:6px;align-items:center}
+input{flex:1;min-width:0;padding:11px;border-radius:12px;border:1px solid #ddd;background:#fff;color:#222;font-size:16px}
+button{padding:0 12px;border:0;border-radius:11px;background:#536dfe;color:white;font-weight:bold;min-height:40px}
+#mic{background:#444}#sound{background:#f1f3f4;color:#333;border:1px solid #ddd;padding:0 9px}
+#recording{font-size:12px;color:#c62828;display:none}
+</style>
+</head>
+<body>
+<header><span>Рус209 · Чат <span id="unreadBadge" style="display:none;background:#e53935;color:white;border-radius:20px;padding:2px 7px;font-size:13px"></span></span><button id="settings" type="button">Ник / уведомления</button></header>
+<div id="status">Подключение...</div>
+<div id="typing"></div>
+<div id="toast"></div>
+<div id="messages"></div>
+<form id="form">
+<input id="input" placeholder="Сообщение..." autocomplete="off">
+<button id="mic" type="button" title="Голосовое">🎙</button>
+<button id="sound" type="button" title="Звук">🔔</button>
+<button type="submit">➤</button>
+<div id="recording">● Запись</div>
+</form>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script>
+const firebaseConfig={
+apiKey:"AIzaSyADVbv8P2GWxLzkKIHCYcpWR7ozWYmE0vs",
+authDomain:"rus209.firebaseapp.com",
+projectId:"rus209",
+storageBucket:"rus209.firebasestorage.app",
+messagingSenderId:"278771200336",
+appId:"1:278771200336:web:77c41e28e837646361fc55",
+measurementId:"G-BC54HK6QH5"
+};
+const statusEl=document.getElementById('status'), messagesEl=document.getElementById('messages'),
+typingEl=document.getElementById('typing'), input=document.getElementById('input'), form=document.getElementById('form'),
+toast=document.getElementById('toast'), mic=document.getElementById('mic'), soundBtn=document.getElementById('sound'),
+recordingLabel=document.getElementById('recording');
+const ADMIN_ID='u_w58rciho8ngmx2160nk';
+const ownerId=localStorage.getItem('rus209_owner')||('u_'+Math.random().toString(36).slice(2)+Date.now().toString(36));
+localStorage.setItem('rus209_owner',ownerId);
+let isAdmin=localStorage.getItem('rus209_admin_enabled')==='1';
+if(!isAdmin){const entered=prompt('Если вы администратор, введите ваш Admin ID. Обычный пользователь нажмите Отмена.');if(entered&&entered.trim()===ADMIN_ID){isAdmin=true;localStorage.setItem('rus209_admin_enabled','1');alert('Администратор активирован на этом устройстве.');}else{localStorage.removeItem('rus209_admin_enabled');}}
+let nickname=localStorage.getItem('rus209_nickname')||'';
+if(!nickname){nickname=(prompt('Введите ваш никнейм:')||'Гость').trim().slice(0,30)||'Гость';localStorage.setItem('rus209_nickname',nickname);}
+let soundOn=localStorage.getItem('rus209_sound')!=='off';
+let notificationsOn=localStorage.getItem('rus209_notifications')==='on';
+soundBtn.textContent=soundOn?'🔔':'🔕';
+const notificationAudio=new Audio('spaceline.mp3'); notificationAudio.preload='auto'; notificationAudio.volume=1;
+// Prime audio after the first user gesture so Android WebView can play it later.
+document.addEventListener('click',()=>{try{notificationAudio.load();}catch(e){}},{once:true});
+let db,storage,lastSeenIds=new Set(),firstSnapshot=true,typingTimer=null,recorder=null,recordChunks=[];
+const unreadBadge=document.getElementById('unreadBadge');
+let unreadNow=Number(localStorage.getItem('rus209_unread')||0);
+if(unreadNow){unreadBadge.textContent=unreadNow;unreadBadge.style.display='inline-block';}
+function clearUnreadIfOpen(){if(document.visibilityState==='visible'&&document.hasFocus())clearUnread();}
+document.addEventListener('visibilitychange',clearUnreadIfOpen);
+window.addEventListener('focus',clearUnreadIfOpen);
+setTimeout(clearUnreadIfOpen,500);
+
+function playNotificationSound(){if(!soundOn)return;try{notificationAudio.currentTime=0;const p=notificationAudio.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+function showToast(text){toast.textContent=text;toast.style.display='block';setTimeout(()=>toast.style.display='none',4500);}
+document.getElementById('settings').onclick=async()=>{
+ const n=prompt('Ваш никнейм:',nickname);if(n!==null){nickname=n.trim().slice(0,30)||'Гость';localStorage.setItem('rus209_nickname',nickname);}
+ const want=confirm('Включить всплывающие уведомления о новых сообщениях, когда чат закрыт/в фоне? ОК — включить, Отмена — выключить.');
+ if(want&&'Notification'in window){const p=await Notification.requestPermission();notificationsOn=(p==='granted');localStorage.setItem('rus209_notifications',notificationsOn?'on':'off');}
+ else {notificationsOn=false;localStorage.setItem('rus209_notifications','off');}
+ const soundWant=confirm('Включить звук spaceline.mp3 для уведомлений? ОК — включить, Отмена — выключить.');
+ soundOn=soundWant;localStorage.setItem('rus209_sound',soundOn?'on':'off');soundBtn.textContent=soundOn?'🔔':'🔕';
+};
+soundBtn.onclick=()=>{soundOn=!soundOn;localStorage.setItem('rus209_sound',soundOn?'on':'off');soundBtn.textContent=soundOn?'🔔':'🔕';};
+function clearUnread(){
+ localStorage.setItem('rus209_unread','0');
+ const b=document.getElementById('unreadBadge');if(b)b.style.display='none';
+}
+function addUnread(){
+ let n=Number(localStorage.getItem('rus209_unread')||0)+1;
+ localStorage.setItem('rus209_unread',String(n));
+ const b=document.getElementById('unreadBadge');if(b){b.textContent=n;b.style.display='inline-block';}
+}
+function clickerIsEnabled(){
+ try{ if(window.ClickerBridge&&typeof ClickerBridge.isEnabled==='function') return ClickerBridge.isEnabled(); }catch(e){}
+ return false;
+}
+function notifyMessage(data){
+ if(data.ownerId===ownerId)return;
+ // Notifications are allowed only while the clicker is enabled.
+ if(!clickerIsEnabled())return;
+ // No popup or sound while the user is actively viewing the chat.
+ if(document.visibilityState==='visible'&&document.hasFocus())return;
+ addUnread();
+ if(!notificationsOn||localStorage.getItem('rus209_notifications')!=='on')return;
+ const text=data.text||'Голосовое сообщение';
+ if('Notification'in window&&Notification.permission==='granted'){
+  try{new Notification('Рус209 · Сообщество',{body:(data.name||'Пользователь')+': '+text,silent:true,tag:'rus209-community'});}catch(e){}
+ }
+ playNotificationSound();
+}
+function renderMessage(doc){
+ const prev=messagesEl.querySelector('[data-doc-id="'+doc.id+'"]');if(prev)prev.remove();
+ const data=doc.data(),div=document.createElement('div');div.dataset.docId=doc.id;div.className='msg'+(data.ownerId===ownerId?' own':'');
+ const name=document.createElement('div');name.className='name';name.textContent=data.name||'Гость';
+ div.appendChild(name);
+ if(data.text){const body=document.createElement('div');body.className='msgtext';body.textContent=data.text;div.appendChild(body);}
+ if(data.voiceUrl){const audio=document.createElement('audio');audio.controls=true;audio.src=data.voiceUrl;audio.className='voice';div.appendChild(audio);}
+ const time=document.createElement('div');time.className='time';time.textContent=data.createdAt&&data.createdAt.toDate?data.createdAt.toDate().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'';div.appendChild(time);
+ if(data.ownerId===ownerId || isAdmin){const actions=document.createElement('div'),del=document.createElement('button');actions.className='actions';del.className='del';del.textContent='Удалить';del.onclick=async()=>{if(confirm('Удалить это сообщение?'))try{await db.collection('community_messages').doc(doc.id).delete();}catch(e){statusEl.textContent='Не удалось удалить: '+e.message;}};actions.appendChild(del);div.appendChild(actions);}
+ messagesEl.appendChild(div);
+}
+function setTyping(active){
+ if(!db)return;const ref=db.collection('community_typing').doc(ownerId);
+ if(active)ref.set({name:nickname,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});
+ else ref.delete().catch(()=>{});
+}
+try{
+ firebase.initializeApp(firebaseConfig);db=firebase.firestore();storage=firebase.storage();
+ db.collection('community_messages').orderBy('createdAt').limit(200).onSnapshot(snapshot=>{
+  snapshot.docChanges().forEach(change=>{
+   const id=change.doc.id;
+   const old=messagesEl.querySelector('[data-doc-id="'+id+'"]');
+   if(change.type==='removed'){if(old)old.remove();return;}
+   if((change.type==='modified'||change.type==='added')&&old)old.remove();
+   if(change.type==='added'||change.type==='modified'){
+    renderMessage(change.doc);
+    if(change.type==='added'&&!firstSnapshot&&!lastSeenIds.has(id))notifyMessage(change.doc.data());
+   }
+  });
+  lastSeenIds=new Set(snapshot.docs.map(d=>d.id));firstSnapshot=false;
+  messagesEl.scrollTop=messagesEl.scrollHeight;statusEl.textContent='Чат подключён';
+ },error=>statusEl.textContent='Ошибка: '+error.message);
+ db.collection('community_typing').onSnapshot(snapshot=>{
+  const now=Date.now(),names=[];
+  snapshot.forEach(d=>{const x=d.data();if(d.id!==ownerId&&x.updatedAt&&now-x.updatedAt.toDate().getTime()<10000)names.push(x.name||'Кто-то');});
+  typingEl.textContent=names.length?(names.length===1?names[0]+' печатает…':names.length+' человек печатает…'):'';
+ });
+ input.addEventListener('input',()=>{setTyping(true);clearTimeout(typingTimer);typingTimer=setTimeout(()=>setTyping(false),2500);});
+ window.addEventListener('beforeunload',()=>setTyping(false));
+ form.addEventListener('submit',e=>{
+ e.preventDefault();
+ const text=input.value.trim();
+ if(!text||!db)return;
+ input.value='';
+ setTyping(false);
+ const ref=db.collection('community_messages').doc();
+ const localData={name:nickname,text,ownerId,createdAt:firebase.firestore.Timestamp.now()};
+ renderMessage({id:ref.id,data:()=>localData});
+ messagesEl.scrollTop=messagesEl.scrollHeight;
+ ref.set({name:nickname,text,ownerId,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(error=>{
+  const el=messagesEl.querySelector('[data-doc-id="'+ref.id+'"]');
+  if(el)el.remove();
+  statusEl.textContent='Не отправлено: '+error.message;
+  input.value=text;
+ });
+});
+ mic.onclick=async()=>{
+  if(recorder&&recorder.state==='recording'){recorder.stop();mic.textContent='🎙';recordingLabel.style.display='none';return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){alert('Запись аудио недоступна в этом WebView.');return;}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const mime=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':undefined;recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);recordChunks=[];
+   recorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data);};
+   recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(recordChunks,{type:recorder.mimeType||'audio/webm'});if(!blob.size)return;
+    statusEl.textContent='Отправка голосового...';try{const ext=(blob.type.includes('mp4')?'mp4':'webm');const path='community_voice/'+ownerId+'/'+Date.now()+'.'+ext;const ref=storage.ref(path);await ref.put(blob);const url=await ref.getDownloadURL();await db.collection('community_messages').add({name:nickname,text:'',voiceUrl:url,ownerId,createdAt:firebase.firestore.FieldValue.serverTimestamp()});statusEl.textContent='Голосовое отправлено';}catch(err){statusEl.textContent='Голосовое не отправлено: '+err.message;alert('Проверь Firebase Storage rules: '+err.message);}};
+   recorder.start();mic.textContent='⏹';recordingLabel.style.display='inline';
+  }catch(err){alert('Ошибка микрофона: '+err.name+' — '+err.message);}
+ };
+}catch(e){statusEl.textContent='Ошибка Firebase: '+e.message;}
+</script>
+</body></html>

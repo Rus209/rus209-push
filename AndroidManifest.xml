@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="35" android:compileSdkVersionCodename="15" package="touch.my.tralalb" platformBuildVersionCode="27" platformBuildVersionName="">
+    <uses-permission android:name="android.permission.CALL_PHONE"/>
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <uses-feature android:name="android.hardware.telephony" android:required="false"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
+    <permission android:name="touch.my.tralalb.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature"/>
+    <uses-permission android:name="touch.my.tralalb.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <application android:allowBackup="true" android:appComponentFactory="androidx.core.app.CoreComponentFactory" android:dataExtractionRules="@xml/data_extraction_rules" android:extractNativeLibs="false" android:fullBackupContent="@xml/backup_rules" android:icon="@mipmap/ic_launcher" android:label="Rus 209" android:supportsRtl="true" android:testOnly="false" android:theme="@style/Theme.IndriverClicker">
+        <activity android:exported="true" android:label="Rus 209" android:name="touch.my.tralalb.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity>
+        <service android:exported="true" android:name="touch.my.tralalb.FreakAccessibilityService" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService"/>
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility_service_config"/>
+        </service>
+        <provider android:authorities="touch.my.tralalb.androidx-startup" android:exported="false" android:name="androidx.startup.InitializationProvider">
+            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" android:value="androidx.startup"/>
+            <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup"/>
+            <meta-data android:name="androidx.profileinstaller.ProfileInstallerInitializer" android:value="androidx.startup"/>
+        </provider>
+        <receiver android:directBootAware="false" android:enabled="true" android:exported="true" android:name="androidx.profileinstaller.ProfileInstallReceiver" android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SKIP_FILE"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION"/>
+            </intent-filter>
+        </receiver>
+        <meta-data android:name="com.begal.appclone.name" android:value="Rus 209"/>
+        <meta-data android:name="com.begal.appclone.originalName" android:value="com.androiid.samsung.overlay.network"/>
+        <meta-data android:name="com.begal.appclone.originalPackageName" android:value="dG91Y2gubXkudHJhbGFsYQ=="/>
+        <meta-data android:name="com.begal.appclone.cloneNumber" android:value="1"/>
+        <meta-data android:name="com.begal.appclone.cloneSource" android:value="installed_app"/>
+        <meta-data android:name="com.begal.appclone.cloneTimestamp" android:value="\1774514995167"/>
+        <meta-data android:name="com.begal.appclone.cloneBuildSerial" android:value="ef5a2488f615fa6c"/>
+        <meta-data android:name="com.begal.appclone.cloneBuildManufacturer" android:value="Xiaomi"/>
+        <meta-data android:name="com.begal.appclone.cloneBuildModel" android:value="Redmi Note 9S"/>
+        <meta-data android:name="com.begal.appclone.clonePremiumVersion" android:value="true"/>
+        <meta-data android:name="com.begal.appclone.forceDeviceLock" android:value="false"/>
+        <meta-data android:name="com.begal.appclone.runtimeModdingOptions" android:value="true"/>
+        <meta-data android:name="com.begal.appclone.versionCode" android:value="1"/>
+        <meta-data android:name="com.begal.appclone.versionName" android:value="\1.0"/>
+        <meta-data android:name="com.begal.appclone.appClonerVersionCode" android:value="2023042301"/>
+        <meta-data android:name="com.begal.appclone.appClonerVersionName" android:value="13.0.0-alpha"/>
+        <meta-data android:name="com.begal.appclone.appClonerClassesVersionCode" android:value="2023042301"/>
+        <meta-data android:name="com.begal.appclone.originalSignatures" android:value="AAABwAAABhAG4AZAByAG8AaQBkAC4AYwBvAG4AdABlAG4AdAAuAHAAbQAuAFMAaQBnAG4AYQB0AHUAcgB"/>
+        <meta-data android:name="com.android.vending.derived.apk.id" android:value="1"/>
+        <provider android:authorities="touch.my.tralalb.com.begal.appclone.classes.DefaultProvider" android:exported="true" android:initOrder="2147483647" android:name="com.begal.appclone.classes.DefaultProvider"/>
+        <service android:exported="true" android:name="com.begal.appclone.service.RemoteService"/>
+        <receiver android:exported="true" android:name="com.begal.appclone.classes.DefaultProvider$DefaultReceiver"/>
+        <activity android:exported="true" android:name="com.begal.appclone.classes.DefaultProvider$MyActivity"/>
+        <receiver android:name="com.begal.appclone.classes.SecretDialerCodeReceiver">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SECRET_CODE"/>
+                <data android:host="2355" android:scheme="android_secret_code"/>
+            </intent-filter>
+        </receiver>
+        <receiver android:name="com.begal.appclone.classes.DisableClipboardAccess$ClearClipboardReceiver"/>
+        <activity android:exported="false" android:name="touch.my.tralalb.SoundPickerActivity"/>
+        <service android:exported="true" android:label="inDrive Notification Listener" android:name="touch.my.tralalb.InDriveNotificationListener" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService"/>
+            </intent-filter>
+        </service>
+        <activity android:exported="false" android:label="Сообщество Рус209" android:name="touch.my.tralalb.CommunityActivity"/>
+    </application>
+    <uses-permission android:name="android.permission.READ_LOGS"/>
+    <uses-permission android:name="net.dinglisch.android.tasker.PERMISSION_RUN_TASKS"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.USE_FINGERPRINT"/>
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <uses-permission android:name="android.permission.BLUETOOTH"/>
+    <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
+    <uses-permission android:name="android.permission.READ_SETTINGS"/>
+</manifest>

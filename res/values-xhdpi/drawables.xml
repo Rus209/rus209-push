@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="drawable" name="abc_ab_share_pack_mtrl_alpha" format="string">res/JJ.9.png</item>
+    <item type="drawable" name="abc_btn_check_to_on_mtrl_000" format="string">res/-B.png</item>
+    <item type="drawable" name="abc_btn_check_to_on_mtrl_015" format="string">res/d3.png</item>
+    <item type="drawable" name="abc_btn_radio_to_on_mtrl_000" format="string">res/o_.png</item>
+    <item type="drawable" name="abc_btn_radio_to_on_mtrl_015" format="string">res/Th.png</item>
+    <item type="drawable" name="abc_btn_switch_to_on_mtrl_00001" format="string">res/io.9.png</item>
+    <item type="drawable" name="abc_btn_switch_to_on_mtrl_00012" format="string">res/1J.9.png</item>
+    <item type="drawable" name="abc_cab_background_top_mtrl_alpha" format="string">res/BL.9.png</item>
+    <item type="drawable" name="abc_ic_commit_search_api_mtrl_alpha" format="string">res/iO.png</item>
+    <item type="drawable" name="abc_list_divider_mtrl_alpha" format="string">res/jS1.9.png</item>
+    <item type="drawable" name="abc_list_focused_holo" format="string">res/CK.9.png</item>
+    <item type="drawable" name="abc_list_longpressed_holo" format="string">res/42.9.png</item>
+    <item type="drawable" name="abc_list_pressed_holo_dark" format="string">res/0x.9.png</item>
+    <item type="drawable" name="abc_list_pressed_holo_light" format="string">res/Yt.9.png</item>
+    <item type="drawable" name="abc_list_selector_disabled_holo_dark" format="string">res/jS.9.png</item>
+    <item type="drawable" name="abc_list_selector_disabled_holo_light" format="string">res/65.9.png</item>
+    <item type="drawable" name="abc_menu_hardkey_panel_mtrl_mult" format="string">res/uL.9.png</item>
+    <item type="drawable" name="abc_popup_background_mtrl_mult" format="string">res/IX.9.png</item>
+    <item type="drawable" name="abc_scrubber_control_off_mtrl_alpha" format="string">res/m0.png</item>
+    <item type="drawable" name="abc_scrubber_control_to_pressed_mtrl_000" format="string">res/dW.png</item>
+    <item type="drawable" name="abc_scrubber_control_to_pressed_mtrl_005" format="string">res/ar.png</item>
+    <item type="drawable" name="abc_scrubber_primary_mtrl_alpha" format="string">res/kJ.9.png</item>
+    <item type="drawable" name="abc_scrubber_track_mtrl_alpha" format="string">res/tZ.9.png</item>
+    <item type="drawable" name="abc_spinner_mtrl_am_alpha" format="string">res/aU.9.png</item>
+    <item type="drawable" name="abc_switch_track_mtrl_alpha" format="string">res/KH.9.png</item>
+    <item type="drawable" name="abc_tab_indicator_mtrl_alpha" format="string">res/lP.9.png</item>
+    <item type="drawable" name="abc_text_select_handle_left_mtrl" format="string">res/Wr.png</item>
+    <item type="drawable" name="abc_text_select_handle_middle_mtrl" format="string">res/g-.png</item>
+    <item type="drawable" name="abc_text_select_handle_right_mtrl" format="string">res/-N.png</item>
+    <item type="drawable" name="abc_textfield_activated_mtrl_alpha" format="string">res/QJ.9.png</item>
+    <item type="drawable" name="abc_textfield_default_mtrl_alpha" format="string">res/9N.9.png</item>
+    <item type="drawable" name="abc_textfield_search_activated_mtrl_alpha" format="string">res/yH.9.png</item>
+    <item type="drawable" name="abc_textfield_search_default_mtrl_alpha" format="string">res/NZ.9.png</item>
+    <item type="drawable" name="notification_bg_low_normal" format="string">res/xa.9.png</item>
+    <item type="drawable" name="notification_bg_low_pressed" format="string">res/o_.9.png</item>
+    <item type="drawable" name="notification_bg_normal" format="string">res/z-.9.png</item>
+    <item type="drawable" name="notification_bg_normal_pressed" format="string">res/Ma.9.png</item>
+    <item type="drawable" name="notify_panel_notification_icon_bg" format="string">res/5c.png</item>
+</resources>

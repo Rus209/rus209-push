@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111722">
+<title>Рус209 — Сообщество</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111722;color:#fff;font-family:Arial,sans-serif}
+header{padding:20px;background:#1b2535;font-size:22px;font-weight:bold}
+#status{padding:10px;color:#9eacc0;font-size:14px}
+#messages{padding:12px;overflow-y:auto;height:calc(100vh - 145px)}
+.msg{background:#202b3d;padding:12px;margin:8px 0;border-radius:14px;overflow-wrap:anywhere}
+.name{color:#8ab4ff;font-weight:bold;margin-bottom:5px}
+.time{color:#8794a8;font-size:11px}
+form{position:fixed;bottom:0;left:0;right:0;background:#1b2535;padding:10px;display:flex;gap:8px}
+input{flex:1;min-width:0;padding:13px;border-radius:12px;border:0;background:#293548;color:white;font-size:16px}
+button{padding:0 18px;border:0;border-radius:12px;background:#536dfe;color:white;font-weight:bold}
+</style>
+</head>
+<body>
+<header>Рус209 · Сообщество</header>
+<div id="status">Подключение к чату...</div>
+<div id="messages"></div>
+<form id="form">
+<input id="input" placeholder="Написать сообщение..." autocomplete="off">
+<button type="submit">Отправить</button>
+</form>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={
+apiKey:"AIzaSyADVbv8P2GWxLzkKIHCYcpWR7ozWYmE0vs",
+authDomain:"rus209.firebaseapp.com",
+projectId:"rus209",
+storageBucket:"rus209.firebasestorage.app",
+messagingSenderId:"278771200336",
+appId:"1:278771200336:web:77c41e28e837646361fc55",
+measurementId:"G-BC54HK6QH5"
+};
+const status=document.getElementById('status');
+const messages=document.getElementById('messages');
+const input=document.getElementById('input');
+const form=document.getElementById('form');
+let nickname=localStorage.getItem('rus209_nickname');
+if(!nickname){
+nickname=prompt('Введите имя:')||'Гость';
+nickname=nickname.trim().slice(0,30)||'Гость';
+localStorage.setItem('rus209_nickname',nickname);
+}
+try{
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
+status.textContent='Подключаемся...';
+db.collection('community_messages').orderBy('createdAt').limit(200)
+.onSnapshot(snapshot=>{
+messages.innerHTML='';
+snapshot.forEach(doc=>{
+const data=doc.data();
+const div=document.createElement('div');
+div.className='msg';
+const name=document.createElement('div');
+name.className='name';
+name.textContent=data.name||'Гость';
+const body=document.createElement('div');
+body.textContent=data.text||'';
+div.appendChild(name);
+div.appendChild(body);
+messages.appendChild(div);
+});
+messages.scrollTop=messages.scrollHeight;
+status.textContent='Чат подключён';
+},error=>{
+status.textContent='Ошибка: '+error.message;
+});
+form.addEventListener('submit',async e=>{
+e.preventDefault();
+const text=input.value.trim();
+if(!text)return;
+input.value='';
+try{
+await db.collection('community_messages').add({
+name:nickname,
+text:text,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+}catch(error){
+status.textContent='Не отправлено: '+error.message;
+input.value=text;
+}
+});
+}catch(e){
+status.textContent='Ошибка Firebase: '+e.message;
+}
+</script>
+</body>
+</html>
